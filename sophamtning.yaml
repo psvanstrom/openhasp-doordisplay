@@ -85,5 +85,7 @@ template:
         unique_id: sophamtning_visa_paminnelse
         icon: mdi:trash-can
         state: >-
-          {{ has_value('sensor.sophamtning_aktuell')
-             and states('sensor.sophamtning_aktuell') != states('input_datetime.sophamtning_kvitterad') }}
+          {% set datum = states('sensor.sophamtning_aktuell') %}
+          {{ datum in state_attr('sensor.sophamtning_schema', 'hamtningar') | default([], true)
+                 | map(attribute='executionDate') | list
+             and datum != states('input_datetime.sophamtning_kvitterad') }}
