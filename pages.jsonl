@@ -62,4 +62,9 @@
 {"page":0,"id":4,"obj":"btn","action":"back","x":107,"y":448,"w":106,"h":32,"bg_color":"#2C3E50","text":"\uE2DC","text_color":"#FFFFFF","radius":0,"border_side":0,"text_font":22}
 {"page":0,"id":5,"obj":"btn","action":"next","x":215,"y":448,"w":105,"h":32,"bg_color":"#2C3E50","text":"\uE142","text_color":"#FFFFFF","radius":0,"border_side":0,"text_font":28}
 
-{"page":0,"id":10,"obj":"btn","hidden":true,"x":0,"y":0,"w":320,"h":480,"radius":0,"border_width":0,"bg_color":"#C84B00","text_color":"#FFFFFF","text_font":24,"mode":"break","align":"center","text":"-"}
+{"page":0,"id":10,"obj":"obj","hidden":true,"x":0,"y":0,"w":320,"h":480,"radius":0,"border_width":0,"bg_color":"#FF8C00","bg_grad_dir":0,"bg_opa":255}
+{"page":0,"id":11,"parentid":10,"obj":"label","x":0,"y":5,"w":320,"h":88,"text":"Sophämtning","align":"center","text_color":"#000000","text_font":"Oswald-Heavy57"}
+{"page":0,"id":12,"parentid":10,"obj":"label","x":0,"y":92,"w":320,"h":50,"text":"-","align":"center","text_color":"#000000","text_font":"Oswald-Heavy32"}
+{"page":0,"id":15,"parentid":10,"obj":"img","src":"L:/sophamtning.png","auto_size":1,"x":50,"y":269,"w":219,"h":170,"click":false}
+{"page":0,"id":13,"parentid":10,"obj":"label","x":0,"y":152,"w":320,"h":250,"text":"-","mode":"break","align":"center","text_color":"#000000","text_font":24}
+{"page":0,"id":14,"parentid":10,"obj":"label","x":0,"y":445,"w":320,"h":25,"text":"Tryck för att kvittera","align":"center","text_color":"#000000","text_font":16}
