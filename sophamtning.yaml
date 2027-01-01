@@ -1,0 +1,89 @@
+# Sophämtning på dörrdisplayen (Stockholm Vatten och Avfall)
+#
+# Lägg filen i t.ex. config/packages/ och aktivera packages i configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# Adressen ligger i secrets.yaml:
+#   sophamtning_url: "https://www.stockholmvattenochavfall.se/villa-och-radhus/avfallstjanster/nar-kommer-sopbilen/Search?address=..."
+
+rest_command:
+  sophamtning:
+    url: !secret sophamtning_url
+    method: get
+    timeout: 30
+
+input_datetime:
+  # Datum för den hämtning som senast kvitterades på displayen
+  sophamtning_kvitterad:
+    name: Sophämtning kvitterad
+    icon: mdi:trash-can-outline
+    has_date: true
+    has_time: false
+
+template:
+  # Hämtar schemat några gånger per dygn. Status = senaste lyckade hämtning.
+  # Misslyckas hämtningen behålls det gamla schemat, och dagens hämtningar
+  # ligger kvar även om webbplatsen redan har gått vidare till nästa datum.
+  - triggers:
+      - trigger: time_pattern
+        hours: "/6"
+        minutes: 17
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    actions:
+      - action: rest_command.sophamtning
+        response_variable: svar
+        continue_on_error: true
+      - variables:
+          hamtat: >-
+            {% set svar = svar | default({}, true) %}
+            {% set data = svar.content | default([], true) if svar.status | default(0) == 200 else [] %}
+            {% set data = data | from_json(default=[]) if data is string else data %}
+            {{ data if data is list else [] }}
+    sensor:
+      - name: Sophämtning schema
+        unique_id: sophamtning_schema
+        icon: mdi:trash-can-clock-outline
+        device_class: timestamp
+        state: "{{ now() if hamtat else as_datetime(this.state, none) }}"
+        attributes:
+          hamtningar: >-
+            {% set gamla = this.attributes.hamtningar | default([], true) %}
+            {% if hamtat %}
+              {% set idag = now().date() | string %}
+              {% set ns = namespace(lista=gamla | selectattr('executionDate', 'eq', idag) | list) %}
+              {% for h in hamtat if h not in ns.lista %}
+                {% set ns.lista = ns.lista + [h] %}
+              {% endfor %}
+              {{ ns.lista }}
+            {% else %}
+              {{ gamla }}
+            {% endif %}
+
+  # Datum för hämtningen som displayen ska påminna om: morgondagens från kl. 18,
+  # annars dagens. Okänd när det inte finns något att påminna om.
+  - sensor:
+      - name: Sophämtning aktuell
+        unique_id: sophamtning_aktuell
+        icon: mdi:calendar-alert
+        device_class: date
+        state: >-
+          {% set datum = state_attr('sensor.sophamtning_schema', 'hamtningar') | default([], true)
+             | map(attribute='executionDate') | list %}
+          {% set idag = now().date() | string %}
+          {% set imorgon = (now().date() + timedelta(days=1)) | string %}
+          {% if now().hour >= 18 and imorgon in datum %}{{ imorgon }}
+          {% elif idag in datum %}{{ idag }}
+          {% else %}{{ none }}{% endif %}
+
+  # På tills någon har kvitterat just den hämtningen
+  - binary_sensor:
+      - name: Sophämtning visa påminnelse
+        unique_id: sophamtning_visa_paminnelse
+        icon: mdi:trash-can
+        state: >-
+          {{ has_value('sensor.sophamtning_aktuell')
+             and states('sensor.sophamtning_aktuell') != states('input_datetime.sophamtning_kvitterad') }}

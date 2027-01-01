@@ -116,3 +116,23 @@ plate_hall:
     - obj: "p4b16"
       properties:
         "text": '{{ states("sensor.skollunch_fredag") }}'
+
+    # Sophämtning: täcker hela skärmen tills någon trycker på den
+    - obj: "p0b10"
+      properties:
+        "text": >-
+          {% set datum = states("sensor.sophamtning_aktuell") %}
+          {% set karl = state_attr("sensor.sophamtning_schema", "hamtningar") | default([], true)
+             | selectattr("executionDate", "eq", datum) | map(attribute="group") | list %}
+          {{ "Sophämtning " ~ ("idag" if datum == now().date() | string else "imorgon") ~ ":\n\n"
+             ~ karl | join("\n") ~ "\n\nTryck för att kvittera" }}
+        "hidden": '{{ 0 if is_state("binary_sensor.sophamtning_visa_paminnelse", "on") else 1 }}'
+      event:
+        "up": &kvittera_sophamtning
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.sophamtning_kvitterad
+            data:
+              date: "{{ states('sensor.sophamtning_aktuell') }}"
+        # Skickas i stället för "up" vid ett långt tryck
+        "release": *kvittera_sophamtning

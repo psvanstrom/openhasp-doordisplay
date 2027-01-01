@@ -61,3 +61,5 @@
 {"page":0,"id":3,"obj":"btn","action":"prev","x":0,"y":448,"w":105,"h":32,"bg_color":"#2C3E50","text":"\uE141","text_color":"#FFFFFF","radius":0,"border_side":0,"text_font":28}
 {"page":0,"id":4,"obj":"btn","action":"back","x":107,"y":448,"w":106,"h":32,"bg_color":"#2C3E50","text":"\uE2DC","text_color":"#FFFFFF","radius":0,"border_side":0,"text_font":22}
 {"page":0,"id":5,"obj":"btn","action":"next","x":215,"y":448,"w":105,"h":32,"bg_color":"#2C3E50","text":"\uE142","text_color":"#FFFFFF","radius":0,"border_side":0,"text_font":28}
+
+{"page":0,"id":10,"obj":"btn","hidden":true,"x":0,"y":0,"w":320,"h":480,"radius":0,"border_width":0,"bg_color":"#C84B00","text_color":"#FFFFFF","text_font":24,"mode":"break","align":"center","text":"-"}
